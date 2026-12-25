@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projet 5 — Transformateur quart d'onde | Guides d'ondes GSR</title>
+<style>
+  :root{
+    --bg:#14110d; --bg2:#1e1913; --card:#241e16; --line:#3d3222;
+    --cream:#f7ecd8; --muted:#c9b28d; --yellow:#ffd60a; --orange:#fb8500;
+    --red:#e63946; --green:#8ac926; --cyan:#4cc9f0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(251,133,0,.14), transparent 60%),
+      radial-gradient(800px 450px at 0% 0%, rgba(255,214,10,.08), transparent 55%),
+      var(--bg);
+    color:var(--cream);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    line-height:1.55;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px 60px}
+  header{padding:38px 0 8px;text-align:center}
+  .eyebrow{display:inline-block;font-size:.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--orange);border:1px dashed var(--orange);border-radius:999px;padding:6px 16px;font-weight:700;margin-bottom:16px}
+  h1{font-size:clamp(1.7rem,4.5vw,2.6rem);font-weight:900;line-height:1.12}
+  h1 .hl{background:linear-gradient(90deg,var(--yellow),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .subtitle{color:var(--muted);max-width:760px;margin:12px auto 0}
+  .layout{display:grid;grid-template-columns:330px 1fr;gap:20px;margin-top:26px;align-items:start}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+  .panel{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .panel h2{font-size:1.05rem;font-weight:900;margin-bottom:6px}
+  .panel h3{font-size:.95rem;font-weight:800;color:var(--yellow);margin:18px 0 8px}
+  .panel h3:first-child{margin-top:0}
+  .panel p{color:var(--muted);font-size:.9rem}
+  .sticky{position:sticky;top:14px}
+  @media(max-width:900px){.sticky{position:static}}
+
+  label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin:12px 0 4px}
+  label .val{color:var(--yellow);font-weight:900}
+  input[type=range]{width:100%;accent-color:var(--orange);height:26px;cursor:pointer}
+  input[type=number],select{
+    width:100%;background:#14110d;color:var(--cream);border:1px solid var(--line);
+    border-radius:10px;padding:9px 10px;font-size:.92rem;font-family:inherit;
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .check{display:flex;gap:9px;align-items:flex-start;background:#14110d;border:1px dashed var(--orange);border-radius:12px;padding:11px 12px;margin-top:14px;cursor:pointer}
+  .check input{width:18px;height:18px;accent-color:var(--orange);margin-top:2px;cursor:pointer}
+  .check span{font-size:.85rem;font-weight:700}
+  .check small{display:block;color:var(--muted);font-weight:400}
+  .disabled{opacity:.45;pointer-events:none}
+  .btn{border:none;cursor:pointer;font-weight:800;font-family:inherit;border-radius:12px;padding:12px 16px;font-size:.92rem;transition:transform .15s;width:100%}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:linear-gradient(135deg,var(--orange),var(--red));color:#fff;margin-top:16px}
+  .btn-ghost{background:transparent;color:var(--yellow);border:2px dashed var(--yellow);margin-top:10px}
+  .btn-chip{background:#14110d;color:var(--cream);border:1px solid var(--line);width:auto;padding:8px 12px;font-size:.78rem}
+  .btn-chip:hover{border-color:var(--orange)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .seg{display:flex;gap:8px;margin-top:6px}
+  .seg button{flex:1;background:#14110d;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:9px 4px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.85rem}
+  .seg button.active{background:var(--orange);color:#1a1206;border-color:var(--orange)}
+
+  .warn{display:none;border-radius:12px;padding:12px 14px;font-size:.85rem;font-weight:700;margin-top:14px}
+  .warn.show{display:block}
+  .warn.red{background:rgba(230,57,70,.15);border:1px solid var(--red);color:#ffb3ba}
+  .warn.amber{background:rgba(251,133,0,.13);border:1px solid var(--orange);color:#ffd9ad}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+  .bcard{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+  .bcard .lab{font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:800}
+  .bcard .big{font-size:1.55rem;font-weight:900;color:var(--yellow);margin:4px 0 2px}
+  .bcard .sub{font-size:.8rem;color:var(--muted)}
+  .bcard.good{border-color:var(--green)} .bcard.good .big{color:var(--green)}
+  .bcard.bad{border-color:var(--red)} .bcard.bad .big{color:var(--red)}
+
+  table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--yellow);font-size:.75rem;text-transform:uppercase;letter-spacing:1px}
+  td{color:var(--cream)} td.mut{color:var(--muted)}
+  .hl-col{color:var(--yellow);font-weight:800}
+
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+  @media(max-width:640px){.compare{grid-template-columns:1fr}}
+  .vs-box{border-radius:16px;padding:18px;border:1px solid var(--line);background:var(--bg2)}
+  .vs-box.before{border-top:4px solid var(--red)}
+  .vs-box.after{border-top:4px solid var(--green)}
+  .vs-box h4{font-size:.95rem;margin-bottom:8px}
+  .vs-box .s11{font-size:2rem;font-weight:900}
+  .vs-box.before .s11{color:var(--red)} .vs-box.after .s11{color:var(--green)}
+  .vs-line{display:flex;justify-content:space-between;border-top:1px dashed var(--line);padding:7px 0;font-size:.88rem;color:var(--muted)}
+  .vs-line b{color:var(--cream)}
+
+  canvas.chart{width:100%;height:320px;display:block;background:#14110d;border:1px solid var(--line);border-radius:14px;margin-top:10px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:8px}
+  .legend .sw{display:inline-block;width:26px;height:0;border-top:3px solid var(--orange);vertical-align:middle;margin-right:6px}
+  .legend .sw.dash{border-top:3px dashed var(--red)}
+  .legend .sw.thr{border-top:2px dotted var(--cyan)}
+  .formula{background:#14110d;border:1px solid var(--line);border-left:4px solid var(--yellow);border-radius:10px;padding:12px 16px;margin:10px 0;font-size:.98rem;overflow-x:auto;white-space:nowrap}
+  .formula b{color:var(--yellow)}
+  .note-box{background:rgba(255,214,10,.07);border:1px solid rgba(255,214,10,.35);border-radius:12px;padding:14px 16px;font-size:.9rem;color:var(--cream);margin-top:12px}
+  ul.tight{margin:8px 0 0 18px;color:var(--muted);font-size:.9rem}
+  ul.tight li{margin-bottom:5px}
+  ul.tight b{color:var(--cream)}
+  svg.schema{width:100%;height:auto;display:block}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--yellow);color:#20150a;font-weight:800;font-size:.9rem;padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:all .3s;z-index:70;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{margin-top:34px;text-align:center;color:var(--muted);font-size:.82rem}
+  .sec{margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">GSR · Mini-projet 5 · Hyperfréquences</div>
+  <h1>Adaptation par <span class="hl">transformateur quart d'onde</span></h1>
+  <p class="subtitle">Section intermédiaire entre deux guides d'impédances modales différentes — dimensionnement à <strong style="color:var(--cream)">f₀ = 10 GHz</strong>, comparaison avant/après adaptation et étude de la bande passante. Modèle TE₁₀, guides remplis d'air.</p>
+</header>
+
+<div class="layout">
+
+  <!-- ============ PARAMÈTRES ============ -->
+  <aside class="panel sticky">
+    <h2>⚙️ Paramètres</h2>
+    <p>Modifie un curseur : tout se recalcule instantanément.</p>
+
+    <h3>Guide d'entrée (1)</h3>
+    <label>Norme</label>
+    <select id="preset1">
+      <option value="WR-137">WR-137 — 34,85 × 15,80 mm (5,85–8,2 GHz)</option>
+      <option value="WR-112">WR-112 — 28,50 × 12,62 mm (7,05–10 GHz)</option>
+      <option value="WR-90" selected>WR-90 — 22,86 × 10,16 mm (8,2–12,4 GHz)</option>
+      <option value="WR-75">WR-75 — 19,05 × 9,525 mm (10–15 GHz)</option>
+      <option value="WR-62">WR-62 — 15,80 × 7,90 mm (12,4–18 GHz)</option>
+      <option value="WR-42">WR-42 — 10,668 × 4,318 mm (18–26,5 GHz)</option>
+      <option value="custom">Personnalisé</option>
+    </select>
+    <label>Largeur a₁ : <span class="val" id="a1Val">22,86 mm</span></label>
+    <input type="range" id="a1Range" min="10" max="40" step="0.01" value="22.86">
+    <div class="row2">
+      <div><label>a₁ (mm)</label><input type="number" id="a1Num" step="0.01" value="22.86"></div>
+      <div><label>b₁ (mm)</label><input type="number" id="b1Num" step="0.001" value="10.16"></div>
+    </div>
+
+    <h3>Guide de sortie (2)</h3>
+    <label>Norme</label>
+    <select id="preset2">
+      <option value="WR-137">WR-137 — 34,85 × 15,80 mm (5,85–8,2 GHz)</option>
+      <option value="WR-112">WR-112 — 28,50 × 12,62 mm (7,05–10 GHz)</option>
+      <option value="WR-90">WR-90 — 22,86 × 10,16 mm (8,2–12,4 GHz)</option>
+      <option value="WR-75" selected>WR-75 — 19,05 × 9,525 mm (10–15 GHz)</option>
+      <option value="WR-62">WR-62 — 15,80 × 7,90 mm (12,4–18 GHz)</option>
+      <option value="WR-42">WR-42 — 10,668 × 4,318 mm (18–26,5 GHz)</option>
+      <option value="custom">Personnalisé</option>
+    </select>
+    <label>Largeur a₂ : <span class="val" id="a2Val">19,05 mm</span></label>
+    <input type="range" id="a2Range" min="10" max="40" step="0.01" value="19.05">
+    <div class="row2">
+      <div><label>a₂ (mm)</label><input type="number" id="a2Num" step="0.01" value="19.05"></div>
+      <div><label>b₂ (mm)</label><input type="number" id="b2Num" step="0.001" value="9.525"></div>
+    </div>
+    <div class="chips">
+      <button class="btn btn-chip" data-pair="WR-90|WR-75">WR-90 → WR-75 (défaut)</button>
+      <button class="btn btn-chip" data-pair="WR-90|WR-62">WR-90 → WR-62 (contraste fort)</button>
+      <button class="btn btn-chip" data-pair="WR-112|WR-90">WR-112 → WR-90</button>
+    </div>
+
+    <h3>Fréquence centrale</h3>
+    <label>f₀ : <span class="val" id="f0Val">10,00 GHz</span></label>
+    <input type="range" id="f0Range" min="4" max="20" step="0.05" value="10">
+    <div class="row2">
+      <div><label>f₀ (GHz)</label><input type="number" id="f0Num" step="0.05" value="10"></div>
+      <div><label>Balayage</label>
+        <div class="seg" id="spanSeg">
+          <button data-span="0.2">±20 %</button>
+          <button data-span="0.3" class="active">±30 %</button>
+          <button data-span="0.5">±50 %</button>
+        </div>
+      </div>
+    </div>
+
+    <h3>Section intermédiaire (transformateur)</h3>
+    <label class="check"><input type="checkbox" id="autoToggle" checked>
+      <span>Calcul automatique de a<sub>T</sub> et L<small>Z<sub>T</sub> = √(Z₁·Z₂) et L = λ<sub>g,T</sub>/4 à f₀. Décoche pour une étude paramétrique manuelle.</small></span>
+    </label>
+    <div id="manualZone">
+      <label>Largeur a<sub>T</sub> : <span class="val" id="aTVal">20,51 mm</span></label>
+      <input type="range" id="aTRange" min="10" max="40" step="0.01" value="20.51">
+      <label>Longueur L : <span class="val" id="LVal">10,98 mm</span></label>
+      <input type="range" id="LRange" min="2" max="40" step="0.05" value="10.98">
+      <div class="row2">
+        <div><label>a<sub>T</sub> (mm)</label><input type="number" id="aTNum" step="0.01" value="20.51"></div>
+        <div><label>L (mm)</label><input type="number" id="LNum" step="0.05" value="10.98"></div>
+      </div>
+    </div>
+    <label>Hauteur b<sub>T</sub> (mm) — n'affecte pas le TE₁₀</label>
+    <input type="number" id="bTNum" step="0.001" value="9.843">
+
+    <div class="warn red" id="warnRed"></div>
+    <div class="warn amber" id="warnAmber"></div>
+
+    <button class="btn btn-primary" id="resetBtn">🔄 Réinitialiser (WR-90 → WR-75, 10 GHz)</button>
+    <button class="btn btn-ghost" id="copyBtn">📋 Copier le résumé des résultats</button>
+    <button class="btn btn-ghost" id="dlBtn">⬇️ Télécharger le résumé (.txt)</button>
+  </aside>
+
+  <!-- ============ RÉSULTATS ============ -->
+  <main>
+    <section class="panel">
+      <h2>📐 Schéma du dispositif</h2>
+      <svg class="schema" viewBox="0 0 900 230" role="img" aria-label="Schéma : guide 1, section intermédiaire quart d'onde, guide 2">
+        <defs>
+          <marker id="arrO" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#fb8500"/></marker>
+          <marker id="arrC" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4cc9f0"/></marker>
+          <marker id="arrG" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#8ac926"/></marker>
+        </defs>
+        <text x="30" y="34" fill="#fb8500" font-size="16" font-weight="bold">🍃 Onde incidente</text>
+        <line x1="40" y1="58" x2="290" y2="58" stroke="#fb8500" stroke-width="3" marker-end="url(#arrO)"/>
+        <text x="330" y="34" fill="#4cc9f0" font-size="16" font-weight="bold">↩ Réfléchie (Γ)</text>
+        <line x1="320" y1="58" x2="60" y2="58" stroke="#4cc9f0" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrC)"/>
+        <text x="640" y="34" fill="#8ac926" font-size="16" font-weight="bold">🍃 Transmise → charge</text>
+        <line x1="620" y1="58" x2="870" y2="58" stroke="#8ac926" stroke-width="3" marker-end="url(#arrG)"/>
+
+        <rect id="sch1" x="40" y="75" width="300" height="92" fill="#3a2c17" stroke="#fb8500" stroke-width="2"/>
+        <rect id="schT" x="340" y="82" width="140" height="78" fill="#5a3c0d" stroke="#ffd60a" stroke-width="3"/>
+        <rect id="sch2" x="480" y="88" width="380" height="66" fill="#24331a" stroke="#8ac926" stroke-width="2"/>
+
+        <text id="sch1t" x="190" y="118" fill="#f7ecd8" font-size="17" font-weight="bold" text-anchor="middle">Guide 1</text>
+        <text id="sch1s" x="190" y="142" fill="#c9b28d" font-size="14" text-anchor="middle">a₁ = 22,86 mm</text>
+        <text id="schTt" x="410" y="118" fill="#ffd60a" font-size="16" font-weight="bold" text-anchor="middle">Section λ/4</text>
+        <text id="schTs" x="410" y="140" fill="#f7ecd8" font-size="13" text-anchor="middle">aT = 20,51 mm</text>
+        <text id="sch2t" x="670" y="118" fill="#f7ecd8" font-size="17" font-weight="bold" text-anchor="middle">Guide 2</text>
+        <text id="sch2s" x="670" y="142" fill="#c9b28d" font-size="14" text-anchor="middle">a₂ = 19,05 mm</text>
+
+        <line x1="340" y1="196" x2="480" y2="196" stroke="#ffd60a" stroke-width="2"/>
+        <line x1="340" y1="188" x2="340" y2="204" stroke="#ffd60a" stroke-width="2"/>
+        <line x1="480" y1="188" x2="480" y2="204" stroke="#ffd60a" stroke-width="2"/>
+        <text id="schLt" x="410" y="222" fill="#ffd60a" font-size="15" font-weight="bold" text-anchor="middle">L = λg,T / 4 = 10,98 mm</text>
+        <text x="450" y="105" fill="#c9b28d" font-size="12">(longueur exagérée)</text>
+      </svg>
+      <p>Hauteurs proportionnelles aux largeurs a₁, a<sub>T</sub>, a₂. La longueur L est exagérée pour la lisibilité.</p>
+    </section>
+
+    <section class="panel sec">
+      <h2>🎯 Dimensionnement à f₀</h2>
+      <div class="cards">
+        <div class="bcard"><div class="lab">Impédance section Z<sub>T</sub></div><div class="big" id="cardZT">—</div><div class="sub">√(Z₁ × Z₂)</div></div>
+        <div class="bcard"><div class="lab">Largeur a<sub>T</sub></div><div class="big" id="cardAT">—</div><div class="sub" id="cardFcT">fc,T = —</div></div>
+        <div class="bcard"><div class="lab">Longueur optimale L</div><div class="big" id="cardL">—</div><div class="sub">λ<sub>g,T</sub>/4 à f₀</div></div>
+        <div class="bcard good"><div class="lab">Rapport Z₂/Z₁</div><div class="big" id="cardRatio">—</div><div class="sub" id="cardRatioSub">—</div></div>
+      </div>
+      <table>
+        <thead><tr><th>Grandeur à f₀</th><th>Guide 1</th><th>Section</th><th>Guide 2</th></tr></thead>
+        <tbody>
+          <tr><td>Dimensions a × b (mm)</td><td id="tDim1">—</td><td class="hl-col" id="tDimT">—</td><td id="tDim2">—</td></tr>
+          <tr><td>Fréquence de coupure fc (GHz)</td><td id="tFc1">—</td><td class="hl-col" id="tFcT">—</td><td id="tFc2">—</td></tr>
+          <tr><td>Impédance modale Z<sub>TE</sub> (Ω)</td><td id="tZ1">—</td><td class="hl-col" id="tZT">—</td><td id="tZ2">—</td></tr>
+          <tr><td>Longueur d'onde guidée λ<sub>g</sub> (mm)</td><td id="tLg1">—</td><td class="hl-col" id="tLgT">—</td><td id="tLg2">—</td></tr>
+          <tr><td>Constante de phase β (rad/m)</td><td id="tB1">—</td><td class="hl-col" id="tBT">—</td><td id="tB2">—</td></tr>
+        </tbody>
+      </table>
+      <div class="note-box" id="dimNote">—</div>
+    </section>
+
+    <section class="panel sec">
+      <h2>⚖️ Avant / après adaptation (à f₀)</h2>
+      <div class="compare">
+        <div class="vs-box before">
+          <h4>❌ Sans adaptation (jonction directe 1 → 2)</h4>
+          <div class="s11" id="beforeS11">—</div>
+          <div class="vs-line"><span>|S₁₁| en dB</span><b id="bS11">—</b></div>
+          <div class="vs-line"><span>Coefficient Γ</span><b id="bG">—</b></div>
+          <div class="vs-line"><span>VSWR</span><b id="bV">—</b></div>
+          <div class="vs-line"><span>Puissance réfléchie</span><b id="bPr">—</b></div>
+          <div class="vs-line"><span>Puissance transmise</span><b id="bPt">—</b></div>
+        </div>
+        <div class="vs-box after">
+          <h4>✅ Avec transformateur λ/4</h4>
+          <div class="s11" id="afterS11">—</div>
+          <div class="vs-line"><span>|S₁₁| en dB</span><b id="aS11">—</b></div>
+          <div class="vs-line"><span>Coefficient Γ</span><b id="aG">—</b></div>
+          <div class="vs-line"><span>VSWR</span><b id="aV">—</b></div>
+          <div class="vs-line"><span>Puissance réfléchie</span><b id="aPr">—</b></div>
+          <div class="vs-line"><span>Puissance transmise</span><b id="aPt">—</b></div>
+        </div>
+      </div>
+      <div class="note-box" id="interpText">—</div>
+    </section>
+
+    <section class="panel sec">
+      <h2>📈 |S₁₁| en fonction de la fréquence</h2>
+      <p>Comparaison directe (trait rouge tireté) / avec section λ/4 (trait orange). Le creux à f₀ est l'adaptation parfaite ; l'écartement des courbes hors f₀ mesure la bande passante.</p>
+      <canvas class="chart" id="chartS11"></canvas>
+      <div class="legend">
+        <span><span class="sw"></span>Avec adaptation</span>
+        <span><span class="sw dash"></span>Sans adaptation</span>
+        <span><span class="sw thr"></span>Seuil −20 dB</span>
+        <span>┆ f₀</span>
+      </div>
+    </section>
+
+    <section class="panel sec">
+      <h2>📶 VSWR en fonction de la fréquence</h2>
+      <canvas class="chart" id="chartVSWR"></canvas>
+      <div class="legend">
+        <span><span class="sw"></span>Avec adaptation</span>
+        <span><span class="sw dash"></span>Sans adaptation</span>
+        <span>┆ f₀</span>
+      </div>
+      <h3>Bande passante de l'adaptation (bande contiguë contenant f₀)</h3>
+      <table>
+        <thead><tr><th>Critère |S₁₁| ≤</th><th>Borne basse (GHz)</th><th>Borne haute (GHz)</th><th>Largeur (GHz)</th><th>Fractionnaire</th></tr></thead>
+        <tbody id="bwBody"></tbody>
+      </table>
+      <p style="margin-top:8px">« Lim. balayage » = le critère reste satisfait jusqu'au bord de la fenêtre tracée : élargis le balayage (±50 %) pour chercher la vraie borne. C'est fréquent quand le désaccord Z₂/Z₁ diminue naturellement aux hautes fréquences.</p>
+    </section>
+
+    <section class="panel sec">
+      <h2>🔬 Étude paramétrique autour de f₀</h2>
+      <table>
+        <thead><tr><th>Fréquence</th><th>|S₁₁| sans (dB)</th><th>|S₁₁| avec (dB)</th><th>VSWR sans</th><th>VSWR avec</th><th>Gain d'adaptation</th></tr></thead>
+        <tbody id="freqBody"></tbody>
+      </table>
+      <p style="margin-top:8px">Décoche « Calcul automatique » et déplace a<sub>T</sub> ou L pour tester la sensibilité aux tolérances de fabrication : à L ±5 % près, |S₁₁| reste &lt; −35 dB à f₀ dans le cas par défaut ; une erreur sur a<sub>T</sub> est plus pénalisante car elle déplace à la fois Z<sub>T</sub> et λ<sub>g,T</sub>.</p>
+    </section>
+
+    <section class="panel sec">
+      <h2>🧮 Modèle mathématique utilisé</h2>
+      <p>Mode TE₁₀ uniquement, guides remplis d'air (ε<sub>r</sub> = μ<sub>r</sub> = 1), parois parfaitement conductrices. Chaque guide est modélisé par sa ligne équivalente d'impédance modale :</p>
+      <div class="formula">f<sub>c</sub> = c / (2a) &nbsp;&nbsp;·&nbsp;&nbsp; Z<sub>TE</sub> = η / √(1 − (f<sub>c</sub>/f)²) &nbsp;&nbsp;·&nbsp;&nbsp; λ<sub>g</sub> = λ₀ / √(1 − (f<sub>c</sub>/f)²) &nbsp;&nbsp;·&nbsp;&nbsp; β = 2π/λ<sub>g</sub></div>
+      <div class="formula"><b>Z<sub>T</sub> = √(Z₁ · Z₂)</b> &nbsp;→&nbsp; on en déduit f<sub>c,T</sub> = f₀·√(1 − (η/Z<sub>T</sub>)²), puis <b>a<sub>T</sub> = c/(2f<sub>c,T</sub>)</b> &nbsp;et&nbsp; <b>L = λ<sub>g,T</sub>(f₀)/4</b></div>
+      <div class="formula">Z<sub>in</sub>(f) = Z<sub>T</sub> · [Z₂ + j·Z<sub>T</sub>·tan(β<sub>T</sub>L)] / [Z<sub>T</sub> + j·Z₂·tan(β<sub>T</sub>L)] &nbsp;&nbsp;·&nbsp;&nbsp; Γ = (Z<sub>in</sub> − Z₁)/(Z<sub>in</sub> + Z₁) &nbsp;&nbsp;·&nbsp;&nbsp; VSWR = (1+|Γ|)/(1−|Γ|)</div>
+      <ul class="tight">
+        <li><b>À f₀ exactement</b>, β<sub>T</sub>L = π/2 ⇒ Z<sub>in</sub> = Z<sub>T</sub>²/Z₂ = Z₁ : adaptation parfaite (modèle sans pertes), quelle que soit la taille du saut d'impédance.</li>
+        <li><b>Hors f₀</b>, tan(β<sub>T</sub>L) ≠ ∞ et Z₁(f), Z₂(f) dispersent : Γ remonte. Plus le rapport Z₂/Z₁ est grand, plus la bande est étroite — compromis classique du transformateur simple section.</li>
+        <li><b>b</b> n'intervient pas dans Z<sub>TE</sub> ni λ<sub>g</sub> du TE₁₀ ; b<sub>T</sub> est choisi ici comme la moyenne de b₁ et b₂ (jonction moins brusque, tenue en puissance intermédiaire).</li>
+      </ul>
+      <h3>Limites du modèle (à formuler dans le rapport)</h3>
+      <ul class="tight">
+        <li>Impédance d'onde TE utilisée comme impédance caractéristique équivalente : modèle pédagogique cohérent pour les <b>rapports</b>, pas une analyse pleine onde.</li>
+        <li>Jonctions abruptes supposées sans diffraction ni conversion de mode ; en pratique, champs de bord (mode matching / simulation EM) et usinage limitent |S₁₁| réel vers −25 à −35 dB.</li>
+        <li>Pertes conductrices/diélectriques négligées : en réalité le creux à f₀ est moins profond et |S₂₁| &lt; 0 dB.</li>
+        <li>Validité monomode à vérifier : f₀ doit rester entre f<sub>c,TE10</sub> et min(f<sub>c,TE20</sub>, f<sub>c,TE01</sub>, f<sub>c,TM11</sub>) de chaque guide — l'application signale les violations.</li>
+        <li>Amélioration possible pour élargir la bande : transformateur <b>multi-sections</b> (taper par paliers), ligne court-circuitée réglable, ou transition progressive (flare).</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<footer>Projet 5 · GSR — Guides d'ondes et dispositifs hyperfréquences · Modèle TE₁₀ sans pertes, à valider par simulation pleine onde pour le rapport final.</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const C = 299792458, ETA = 376.730313668;
+const PRESETS = {
+  "WR-137":{a:34.85,b:15.80}, "WR-112":{a:28.50,b:12.62}, "WR-90":{a:22.86,b:10.16},
+  "WR-75":{a:19.05,b:9.525}, "WR-62":{a:15.80,b:7.90}, "WR-42":{a:10.668,b:4.318}
+};
+const $ = id => document.getElementById(id);
+const fr = (x,d=2)=> (x===null||x===undefined||!isFinite(x)) ? "—" : x.toFixed(d).replace(".",",");
+const fr0 = x => (x===null||x===undefined||!isFinite(x)) ? "—" : Math.round(x).toLocaleString("fr-FR");
+let spanFrac = 0.3;
+let toastTimer;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),3000); }
+
+// --- physique ---
+function wg(f_Hz, a_mm){
+  const a=a_mm/1000, fc=C/(2*a);
+  if(f_Hz<=fc) return null;
+  const s=Math.sqrt(1-(fc/f_Hz)**2);
+  const lamg=(C/f_Hz)/s;
+  return {fc:fc, Z:ETA/s, lamg:lamg, beta:2*Math.PI/lamg, s:s};
+}
+function evalGamma(f_Hz, P, adapt){
+  const g1=wg(f_Hz,P.a1), g2=wg(f_Hz,P.a2);
+  if(!g1||!g2) return null;
+  if(!adapt) return (g2.Z-g1.Z)/(g2.Z+g1.Z);
+  const gt=wg(f_Hz,P.aT);
+  if(!gt) return null;
+  const ZT=gt.Z, bl=gt.beta*(P.L/1000), t=Math.tan(bl);
+  // Zin = ZT*(Z2 + j*ZT*t)/(ZT + j*Z2*t) — calcul complexe explicite explicite (pas de complexes natifs en JS)
+  const nr=g2.Z, ni=ZT*t, dr=ZT, di=g2.Z*t;
+  const denom=dr*dr+di*di;
+  const zr=ZT*(nr*dr+ni*di)/denom, zi=ZT*(ni*dr-nr*di)/denom;
+  const gr=zr-g1.Z, gi=zi, dnr=zr+g1.Z, dni=zi;
+  const dd=dnr*dnr+dni*dni;
+  return {re:(gr*dnr+gi*dni)/dd, im:(gi*dnr-gr*dni)/dd};
+}
+function gammaMag(f_Hz,P,adapt){
+  const g=evalGamma(f_Hz,P,adapt);
+  if(g===null) return null;
+  const m = (typeof g==="number") ? Math.abs(g) : Math.hypot(g.re,g.im);
+  return m;
+}
+function s11dB(f_Hz,P,adapt){
+  const m=gammaMag(f_Hz,P,adapt);
+  if(m===null) return null;
+  if(m<1e-12) return -999;
+  return 20*Math.log10(m);
+}
+function vswrOf(m){ if(m===null||m>=1) return Infinity; return (1+m)/(1-m); }
+
+function readParams(){
+  return {
+    a1:parseFloat($("a1Num").value)||22.86, b1:parseFloat($("b1Num").value)||10.16,
+    a2:parseFloat($("a2Num").value)||19.05, b2:parseFloat($("b2Num").value)||9.525,
+    f0:(parseFloat($("f0Num").value)||10)*1e9,
+    aT:parseFloat($("aTNum").value)||20.51, bT:parseFloat($("bTNum").value)||9.843,
+    L:parseFloat($("LNum").value)||10.98
+  };
+}
+
+function update(){
+  let P=readParams();
+  const auto=$("autoToggle").checked;
+  const g1=wg(P.f0,P.a1), g2=wg(P.f0,P.a2);
+  const warnR=$("warnRed"), warnA=$("warnAmber");
+  warnR.className="warn red"; warnA.className="warn amber";
+  let warnMsgs=[];
+
+  if(!g1||!g2){
+    warnMsgs.push("⚠️ f₀ est sous la fréquence de coupure d'au moins un guide : le mode TE₁₀ ne se propage pas (régime évanescent). Augmente f₀ ou la largeur a du guide concerné.");
+  }
+  // monomode ?
+  const fcTE20_1=C/(P.a1/1000), fcTE01_1=C/(2*(P.b1/1000));
+  const fcTE20_2=C/(P.a2/1000), fcTE01_2=C/(2*(P.b2/1000));
+  const fsup=Math.min(fcTE20_1,fcTE01_1,fcTE20_2,fcTE01_2);
+  const multimode = P.f0>=fsup;
+  if(multimode) warnMsgs.push("⚠️ f₀ dépasse la coupure d'un mode supérieur (TE₂₀/TE₀₁) : régime multimode, le modèle TE₁₀ seul n'est plus valide.");
+
+  // --- dimensionnement automatique ---
+  let ZTreq=null;
+  if(g1&&g2){
+    ZTreq=Math.sqrt(g1.Z*g2.Z);
+    if(auto){
+      const s=ETA/ZTreq;
+      const fcT=P.f0*Math.sqrt(Math.max(0,1-s*s));
+      const aTmm=C/(2*fcT)*1000;
+      const gt=wg(P.f0,aTmm);
+      const Lmm=gt.lamg*1000/4;
+      P.aT=aTmm; P.L=Lmm;
+      $("aTRange").value=Math.min(40,Math.max(10,aTmm));
+      $("aTNum").value=fr(aTmm,2).replace(",",".");
+      $("LRange").value=Math.min(40,Math.max(2,Lmm));
+      $("LNum").value=fr(Lmm,2).replace(",",".");
+    }
+  }
+  $("manualZone").classList.toggle("disabled",auto);
+  $("a1Val").textContent=fr(P.a1)+" mm";
+  $("a2Val").textContent=fr(P.a2)+" mm";
+  $("f0Val").textContent=fr(P.f0/1e9)+" GHz";
+  $("aTVal").textContent=fr(P.aT)+" mm";
+  $("LVal").textContent=fr(P.L)+" mm";
+
+  const gt=wg(P.f0,P.aT);
+  const hasAll=g1&&g2&&gt;
+
+  // --- cartes & tableau ---
+  $("cardZT").textContent = ZTreq? fr0(ZTreq)+" Ω" : "—";
+  $("cardAT").textContent = gt? fr(P.aT)+" mm" : "—";
+  $("cardFcT").textContent = gt? "fc,T = "+fr(gt.fc/1e9)+" GHz" : "fc,T = —";
+  $("cardL").textContent = fr(P.L)+" mm";
+  if(g1&&g2){
+    $("cardRatio").textContent=fr(g2.Z/g1.Z)+" : 1";
+    $("cardRatioSub").textContent="Z₁="+fr0(g1.Z)+" Ω → Z₂="+fr0(g2.Z)+" Ω";
+  } else { $("cardRatio").textContent="—"; $("cardRatioSub").textContent="—"; }
+
+  $("tDim1").textContent=g1? fr(P.a1)+" × "+fr(P.b1) : "—";
+  $("tDimT").textContent=fr(P.aT)+" × "+fr(P.bT);
+  $("tDim2").textContent=g2? fr(P.a2)+" × "+fr(P.b2) : "—";
+  $("tFc1").textContent=g1? fr(g1.fc/1e9):"—"; $("tFcT").textContent=gt? fr(gt.fc/1e9):"—"; $("tFc2").textContent=g2? fr(g2.fc/1e9):"—";
+  $("tZ1").textContent=g1? fr0(g1.Z):"—"; $("tZT").textContent=gt? fr0(gt.Z):"—"; $("tZ2").textContent=g2? fr0(g2.Z):"—";
+  $("tLg1").textContent=g1? fr(g1.lamg*1000):"—"; $("tLgT").textContent=gt? fr(gt.lamg*1000):"—"; $("tLg2").textContent=g2? fr(g2.lamg*1000):"—";
+  $("tB1").textContent=g1? fr(g1.beta,1):"—"; $("tBT").textContent=gt? fr(gt.beta,1):"—"; $("tB2").textContent=g2? fr(g2.beta,1):"—";
+
+  if(hasAll&&ZTreq){
+    $("dimNote").innerHTML="À f₀ = <b>"+fr(P.f0/1e9)+" GHz</b> : Z₁ = <b>"+fr0(g1.Z)+" Ω</b>, Z₂ = <b>"+fr0(g2.Z)+" Ω</b> ⇒ <b>Z<sub>T</sub> = √("+
+      fr0(g1.Z)+" × "+fr0(g2.Z)+") = "+fr0(ZTreq)+" Ω</b>. La section de largeur <b>a<sub>T</sub> = "+fr(P.aT)+" mm</b> (coupure "+fr(gt.fc/1e9)+" GHz) présente cette impédance à f₀, et sa longueur <b>L = λ<sub>g,T</sub>/4 = "+fr(gt.lamg*1000)+" / 4 = "+fr(P.L)+" mm</b> inverse l'impédance de charge : Z<sub>in</sub> = Z<sub>T</sub>²/Z₂ = Z₁. Adaptation parfaite à f₀ (modèle sans pertes).";
+  } else $("dimNote").textContent="Dimensionnement impossible dans la configuration actuelle (voir alerte).";
+
+  // --- schéma ---
+  const scaleH=a=>Math.max(38,Math.min(150,a*4.6));
+  const setRect=(id,a)=>{const e=$(id);const h=scaleH(a);e.setAttribute("height",h.toFixed(1));e.setAttribute("y",(140-h/2).toFixed(1));};
+  setRect("sch1",P.a1); setRect("schT",P.aT); setRect("sch2",P.a2);
+  $("sch1s").textContent="a₁ = "+fr(P.a1)+" mm";
+  $("schTs").textContent="aT = "+fr(P.aT)+" mm";
+  $("sch2s").textContent="a₂ = "+fr(P.a2)+" mm";
+  $("schLt").textContent="L = λg,T / 4 = "+fr(P.L)+" mm";
+
+  // --- avant/après à f0 ---
+  const mB=gammaMag(P.f0,P,false), mA=gammaMag(P.f0,P,true);
+  $("bS11").textContent = mB===null?"—":fr(20*Math.log10(mB),1)+" dB";
+  $("bG").textContent = mB===null?"—":"Γ = "+fr(evalGamma(P.f0,P,false),3);
+  $("bV").textContent = mB===null?"—":fr(vswrOf(mB),2);
+  $("bPr").textContent = mB===null?"—":fr(mB*mB*100,2)+" %";
+  $("bPt").textContent = mB===null?"—":fr((1-mB*mB)*100,2)+" %";
+  $("beforeS11").textContent = mB===null?"—":fr(20*Math.log10(mB),1)+" dB";
+
+  const dA = (mA===null)? null : 20*Math.log10(Math.max(mA,1e-15));
+  $("aS11").textContent = mA===null?"—":(dA<=-60? "≤ −60 dB":fr(dA,1)+" dB");
+  $("afterS11").textContent = mA===null?"—":(dA<=-60? "−∞ idéal":fr(dA,1)+" dB");
+  $("aG").textContent = mA===null?"—":"|Γ| ≈ "+fr(mA,4);
+  $("aV").textContent = mA===null?"—":fr(vswrOf(mA),2);
+  $("aPr").textContent = mA===null?"—":fr(mA*mA*100,3)+" %";
+  $("aPt").textContent = mA===null?"—":fr((1-mA*mA)*100,2)+" %";
+
+  // --- balayage ---
+  const fmin=P.f0*(1-spanFrac), fmax=P.f0*(1+spanFrac);
+  const N=400, freqs=[], sB=[], sA=[], vB=[], vA=[];
+  for(let i=0;i<=N;i++){
+    const f=fmin+(fmax-fmin)*i/N; freqs.push(f);
+    const db=s11dB(f,P,false), da=s11dB(f,P,true);
+    sB.push(db); sA.push(da);
+    vB.push(vswrOf(gammaMag(f,P,false))); vA.push(vswrOf(gammaMag(f,P,true)));
+  }
+  drawChart($("chartS11"),freqs,[["#e63946",sB,true],["#fb8500",sA,false]],fmin,fmax,P.f0,-60,0,"dB",-20);
+  drawChart($("chartVSWR"),freqs,[["#e63946",vB,true],["#fb8500",vA,false]],fmin,fmax,P.f0,1,4,"VSWR",null);
+
+  // --- bande passante ---
+  const bwBody=$("bwBody"); bwBody.innerHTML="";
+  const thresholds=[-10,-15,-20,-30];
+  let bw20=null;
+  thresholds.forEach(thr=>{
+    let lo=null,hi=null,clipLo=false,clipHi=false,okAtF0=false;
+    const d0=s11dB(P.f0,P,true);
+    if(d0!==null && d0<=thr){
+      okAtF0=true;
+      let f=P.f0;
+      while(f>fmin && (s11dB(f,P,true)??99)<=thr) f-=(fmax-fmin)/2000;
+      lo=f; clipLo = f<=fmin+(fmax-fmin)/2000;
+      f=P.f0;
+      while(f<fmax && (s11dB(f,P,true)??99)<=thr) f+=(fmax-fmin)/2000;
+      hi=f; clipHi = f>=fmax-(fmax-fmin)/2000;
+    }
+    if(thr===-20) bw20={lo,hi,clipLo,clipHi,okAtF0};
+    const tr=document.createElement("tr");
+    if(okAtF0){
+      const w=(hi-lo)/1e9;
+      tr.innerHTML="<td>|S₁₁| ≤ "+thr+" dB</td><td>"+fr(lo/1e9)+" "+(clipLo?"(lim. balayage)":"")+"</td><td>"+fr(hi/1e9)+" "+(clipHi?"(lim. balayage)":"")+"</td><td><b>"+fr(w)+"</b></td><td>"+fr(w/(P.f0/1e9)*100,1)+" %</td>";
+    } else {
+      tr.innerHTML="<td>|S₁₁| ≤ "+thr+" dB</td><td colspan=\"4\" class=\"mut\">critère non atteint à f₀</td>";
+    }
+    bwBody.appendChild(tr);
+  });
+
+  // --- interprétation ---
+  if(hasAll&&mB!==null&&mA!==null){
+    const gain=(20*Math.log10(Math.max(mB,1e-15)))-(20*Math.log10(Math.max(mA,1e-9)));
+    let bwTxt="critère −20 dB non atteint à f₀";
+    if(bw20&&bw20.okAtF0){
+      bwTxt="bande à −20 dB : "+fr(bw20.lo/1e9)+" → "+fr(bw20.hi/1e9)+" GHz (largeur "+fr((bw20.hi-bw20.lo)/1e9)+" GHz, soit "+fr((bw20.hi-bw20.lo)/P.f0*100,1)+" %"+(bw20.clipHi||bw20.clipLo?" ; borne(s) limitée(s) par la fenêtre de balayage":"")+")";
+    }
+    $("interpText").innerHTML="<b>Interprétation :</b> à f₀, la section ramène |S₁₁| de <b>"+fr(20*Math.log10(mB),1)+" dB</b> (VSWR "+fr(vswrOf(mB),2)+", "+fr(mB*mB*100,1)+" % de puissance réfléchie) à <b>"+(dA<=-60?"la valeur idéale nulle":fr(dA,1)+" dB")+"</b> (VSWR "+fr(vswrOf(mA),2)+"). Bande passante utile : "+bwTxt+". Le transformateur simple section est une adaptation <b>mono-fréquence</b> : excellent à f₀, son efficacité chute hors bande, d'autant plus vite que le rapport Z₂/Z₁ est élevé.";
+  } else $("interpText").textContent="Interprétation indisponible : propageant invalide à f₀ (voir alerte).";
+
+  // --- tableau paramétrique ---
+  const fBody=$("freqBody"); fBody.innerHTML="";
+  [0.9,0.95,1,1.05,1.1].forEach(k=>{
+    const f=P.f0*k, db=s11dB(f,P,false), da=s11dB(f,P,true);
+    const vb=vswrOf(gammaMag(f,P,false)), va=vswrOf(gammaMag(f,P,true));
+    const gain=(db!==null&&db>-900&&da!==null&&da>-900)? fr(db-da,1)+" dB" : "—";
+    const tr=document.createElement("tr");
+    tr.innerHTML="<td>"+fr(f/1e9)+" GHz"+(k===1?" ★ f₀":"")+"</td><td>"+(db===null?"—":fr(db,1))+"</td><td class=\"hl-col\">"+(da===null?"—":(da<=-60?"≤ −60":fr(da,1)))+"</td><td>"+(isFinite(vb)?fr(vb,2):"∞")+"</td><td>"+(isFinite(va)?fr(va,2):"∞")+"</td><td>"+gain+"</td>";
+    fBody.appendChild(tr);
+  });
+
+  if(warnMsgs.length){ warnR.textContent=warnMsgs[0]; warnR.classList.add("show"); }
+  if(warnMsgs.length>1){ warnA.textContent=warnMsgs[1]; warnA.classList.add("show"); }
+
+  window._lastSummary={P,g1,g2,gt,ZTreq,mB,mA,dA,bw20,fmin,fmax,auto};
+}
+
+function drawChart(cv,freqs,series,fmin,fmax,f0,ymin,ymax,unit,thrY){
+  const dpr=window.devicePixelRatio||1;
+  const W=cv.clientWidth||800, H=320;
+  cv.width=W*dpr; cv.height=H*dpr;
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  const L=58,R=14,T=14,B=36, pw=W-L-R, ph=H-T-B;
+  const X=f=>L+(f-fmin)/(fmax-fmin)*pw;
+  const Y=v=>T+(ymax-v)/(ymax-ymin)*ph;
+  ctx.clearRect(0,0,W,H);
+  // grille horizontale
+  ctx.font="11px Segoe UI, sans-serif"; ctx.textAlign="right"; ctx.textBaseline="middle";
+  const ticksY=6;
+  for(let i=0;i<=ticksY;i++){
+    const v=ymin+(ymax-ymin)*i/ticksY, y=Y(v);
+    ctx.strokeStyle="rgba(201,178,141,0.16)"; ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(L+pw,y); ctx.stroke();
+    ctx.fillStyle="#c9b28d"; ctx.fillText(fr(v,unit==="dB"?0:1),L-7,y);
+  }
+  // graduations x
+  ctx.textAlign="center"; ctx.textBaseline="top";
+  for(let i=0;i<=5;i++){
+    const f=fmin+(fmax-fmin)*i/5, x=X(f);
+    ctx.strokeStyle="rgba(201,178,141,0.12)"; ctx.beginPath(); ctx.moveTo(x,T); ctx.lineTo(x,T+ph); ctx.stroke();
+    ctx.fillStyle="#c9b28d"; ctx.fillText(fr(f/1e9,1)+" GHz",x,T+ph+8);
+  }
+  // seuil
+  if(thrY!==null){
+    ctx.strokeStyle="#4cc9f0"; ctx.setLineDash([2,5]); ctx.beginPath();
+    ctx.moveTo(L,Y(thrY)); ctx.lineTo(L+pw,Y(thrY)); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // f0
+  ctx.strokeStyle="rgba(247,236,216,0.55)"; ctx.setLineDash([6,4]); ctx.beginPath();
+  ctx.moveTo(X(f0),T); ctx.lineTo(X(f0),T+ph); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle="#f7ecd8"; ctx.textAlign="left"; ctx.fillText("f₀",X(f0)+4,T+2);
+  // séries
+  series.forEach(([color,vals,dash])=>{
+    ctx.strokeStyle=color; ctx.lineWidth=2.4; if(dash)ctx.setLineDash([6,4]);
+    ctx.beginPath(); let started=false;
+    for(let i=0;i<freqs.length;i++){
+      const v=vals[i];
+      if(v===null||v===undefined||!isFinite(v)){ started=false; continue; }
+      const vv=Math.max(ymin,Math.min(ymax,v));
+      const x=X(freqs[i]), y=Y(vv);
+      if(!started){ ctx.moveTo(x,y); started=true; } else ctx.lineTo(x,y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  });
+  // cadre
+  ctx.strokeStyle="#3d3222"; ctx.strokeRect(L,T,pw,ph);
+  ctx.fillStyle="#c9b28d"; ctx.textAlign="left"; ctx.fillText(unit==="dB"?"|S₁₁| (dB)":"VSWR",L-46,T-2);
+}
+
+// --- liaisons contrôles ---
+function bindRange(rangeId,numId,after){
+  const r=$(rangeId), n=$(numId);
+  r.addEventListener("input",()=>{ n.value=r.value; after&&after(); update(); });
+  n.addEventListener("input",()=>{ const v=parseFloat(n.value); if(isFinite(v)){ r.value=v; } after&&after(); update(); });
+}
+bindRange("a1Range","a1Num",()=>{$("a1Val").textContent=fr(parseFloat($("a1Num").value)||0)+" mm";});
+bindRange("a2Range","a2Num",()=>{$("a2Val").textContent=fr(parseFloat($("a2Num").value)||0)+" mm";});
+bindRange("f0Range","f0Num");
+bindRange("aTRange","aTNum");
+bindRange("LRange","LNum");
+$("b1Num").addEventListener("input",update);
+$("b2Num").addEventListener("input",update);
+$("bTNum").addEventListener("input",update);
+$("autoToggle").addEventListener("change",update);
+
+function setPreset(which,name){
+  const p=PRESETS[name]; if(!p)return;
+  if(which===1){ $("a1Range").value=p.a; $("a1Num").value=p.a; $("b1Num").value=p.b; }
+  else { $("a2Range").value=p.a; $("a2Num").value=p.a; $("b2Num").value=p.b; }
+  const bT=((parseFloat($("b1Num").value)||0)+(parseFloat($("b2Num").value)||0))/2;
+  if(isFinite(bT)&&bT>0) $("bTNum").value=bT.toFixed(3);
+}
+$("preset1").addEventListener("change",e=>{ if(e.target.value!=="custom") setPreset(1,e.target.value); update(); });
+$("preset2").addEventListener("change",e=>{ if(e.target.value!=="custom") setPreset(2,e.target.value); update(); });
+["a1Range","a2Range"].forEach(id=>$(id).addEventListener("input",e=>{
+  const pre=id==="a1Range"?"preset1":"preset2";
+  const v=parseFloat(e.target.value);
+  let found="custom";
+  for(const k in PRESETS) if(Math.abs(PRESETS[k].a-v)<0.005) found=k;
+  $(pre).value=found;
+}));
+document.querySelectorAll("[data-pair]").forEach(btn=>btn.addEventListener("click",()=>{
+  const [n1,n2]=btn.dataset.pair.split("|");
+  $("preset1").value=n1; $("preset2").value=n2;
+  setPreset(1,n1); setPreset(2,n2);
+  $("f0Range").value=10; $("f0Num").value=10;
+  $("autoToggle").checked=true;
+  update(); toast("Couple "+n1+" → "+n2+" appliqué à f₀ = 10 GHz");
+}));
+$("spanSeg").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+  $("spanSeg").querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); spanFrac=parseFloat(b.dataset.span); update();
+}));
+$("resetBtn").addEventListener("click",()=>{
+  $("preset1").value="WR-90"; $("preset2").value="WR-75";
+  setPreset(1,"WR-90"); setPreset(2,"WR-75");
+  $("a1Range").value=22.86; $("a1Num").value=22.86;
+  $("a2Range").value=19.05; $("a2Num").value=19.05;
+  $("f0Range").value=10; $("f0Num").value=10;
+  $("autoToggle").checked=true;
+  spanFrac=0.3;
+  $("spanSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x.dataset.span==="0.3"));
+  update(); toast("Paramètres réinitialisés : WR-90 → WR-75 à 10 GHz");
+});
+
+function buildSummary(){
+  const S=window._lastSummary; if(!S) return "";
+  const P=S.P;
+  const lines=[];
+  lines.push("PROJET 5 — ADAPTATION PAR TRANSFORMATEUR QUART D'ONDE (GSR)");
+  lines.push("Modele : TE10, guides remplis d'air, parois parfaitement conductrices (sans pertes).");
+  lines.push("");
+  lines.push("Frequence centrale : f0 = "+fr(P.f0/1e9)+" GHz");
+  lines.push("Guide 1 : a1 = "+fr(P.a1)+" mm, b1 = "+fr(P.b1)+" mm"+(S.g1?" | fc1 = "+fr(S.g1.fc/1e9)+" GHz, Z1 = "+fr0(S.g1.Z)+" ohm, lambda_g1 = "+fr(S.g1.lamg*1000)+" mm":""));
+  lines.push("Guide 2 : a2 = "+fr(P.a2)+" mm, b2 = "+fr(P.b2)+" mm"+(S.g2?" | fc2 = "+fr(S.g2.fc/1e9)+" GHz, Z2 = "+fr0(S.g2.Z)+" ohm, lambda_g2 = "+fr(S.g2.lamg*1000)+" mm":""));
+  lines.push("Section intermediaire (auto = "+(S.auto?"oui":"non")+") : aT = "+fr(P.aT)+" mm, bT = "+fr(P.bT)+" mm, L = "+fr(P.L)+" mm"+(S.gt?" | fcT = "+fr(S.gt.fc/1e9)+" GHz, ZT(f0) = "+fr0(S.gt.Z)+" ohm, lambda_gT = "+fr(S.gt.lamg*1000)+" mm, L_opt = "+fr(S.gt.lamg*1000/4)+" mm":""));
+  if(S.ZTreq) lines.push("Impedance requise : ZT = sqrt(Z1*Z2) = "+fr0(S.ZTreq)+" ohm");
+  lines.push("");
+  if(S.mB!==null&&S.mB!==undefined) lines.push("SANS adaptation a f0 : |S11| = "+fr(20*Math.log10(S.mB),2)+" dB, VSWR = "+fr(vswrOf(S.mB),3)+", puissance reflechie = "+fr(S.mB*S.mB*100,2)+" %");
+  if(S.mA!==null&&S.mA!==undefined) lines.push("AVEC adaptation a f0 : |S11| = "+fr(S.dA,2)+" dB, VSWR = "+fr(vswrOf(S.mA),3)+", puissance reflechie = "+fr(S.mA*S.mA*100,3)+" %");
+  if(S.bw20&&S.bw20.okAtF0) lines.push("Bande passante |S11| <= -20 dB : "+fr(S.bw20.lo/1e9)+" a "+fr(S.bw20.hi/1e9)+" GHz (largeur "+fr((S.bw20.hi-S.bw20.lo)/1e9)+" GHz)");
+  lines.push("");
+  lines.push("Formules : fc = c/(2a) ; Z_TE = eta/sqrt(1-(fc/f)^2) ; lambda_g = lambda_0/sqrt(1-(fc/f)^2) ; ZT = sqrt(Z1*Z2) ; L = lambda_gT/4 a f0.");
+  return lines.join("\n");
+}
+$("copyBtn").addEventListener("click",async()=>{
+  const txt=buildSummary();
+  try{ await navigator.clipboard.writeText(txt); toast("Résumé copié dans le presse-papiers 📋"); }
+  catch(e){ toast("Copie impossible ici : utilise le téléchargement .txt"); }
+});
+$("dlBtn").addEventListener("click",()=>{
+  const blob=new Blob([buildSummary()],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="projet5-transformateur-quart-onde.txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast("Résumé téléchargé ⬇️");
+});
+window.addEventListener("resize",update);
+
+update();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
